@@ -150,25 +150,25 @@ One-time snapshot of every criterion and the tests that enforce it. It is genera
 
 **HLT-1** (Unreviewed): Running the check twice on a repo that hasn't changed prints exactly the same lines.
 
-- No test row yet
+- `HLT-1` (land, seen failing 2026-11-07): two runs print the same lines
 
 **HLT-2** (Unreviewed): A script over 20 KB is a failure, and one at 90 percent of that or more is a warning, each with a line saying how to fix it.
 
-- No test row yet
+- `HLT-2` (land, seen failing 2026-11-07): over 20 KB is a FAIL with a fix
 
 **HLT-3** (Unreviewed): A stale or missing wiki page shows up as a line naming the page.
 
-- No test row yet
+- `HLT-3` (land, seen failing 2026-11-07): a stale page shows as a docs row naming it
 
 **HLT-4** (Unreviewed): A criterion with no regression test shows up as a failure naming the criterion.
 
-- No test row yet
+- `HLT-4` (land, seen failing 2026-11-07): a criterion with no row is a FAIL
 
 **HLT-5** (Unreviewed): When a rule can't read what it needs, it says so and the verdict is never green.
 
-- No test row yet
+- `HLT-5` (land, seen failing 2026-11-07): no sibling script: UNREAD and not green
 
 **HLT-6** (Unreviewed): The check changes nothing: no file, commit, branch or stash.
 
-- No test row yet
+- `HLT-6` (land, seen failing 2026-11-07): check writes no file and makes no commit
 
