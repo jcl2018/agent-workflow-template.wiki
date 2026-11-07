@@ -70,7 +70,7 @@ flowchart TD
 
 Status: built and proven: Refuse unless the goal is finished; Batch goal: leave by itself; With release_auto: decide from the diff; Show docs, wiki link and verify steps; Owner types cut or leave. Built only: none. Planned: none.
 Stops for the owner: Owner types cut or leave.
-Proof: toy tests. Seventeen real goals took the batch path and left, and on a second repo one stopped for the owner, who answered `cut`. release_auto has only run on a toy repo.
+Proof: toy tests. Seventeen real goals took the batch path and left, and on each of two repos one stopped for the owner, who answered `cut`. release_auto has only run on a toy repo.
 
 #### `leave`
 
@@ -108,7 +108,7 @@ flowchart TD
 
 Status: built and proven: Owner's own words say cut; Refuse: verify steps, stale pages, criteria rows, moved code; Move the version and write the changelog; Commit and push; Create a draft release; Publish the wiki; Owner publishes the draft and merges. Built only: none. Planned: none.
 Stops for the owner: Owner's own words say cut; Owner publishes the draft and merges.
-Proof: toy tests with a stand-in for GitHub, and one real `cut` on a second repo, which made a real draft. It has never run on this repo: its one draft release wasn't made by `cut`. With release_auto, a non-breaking batch goal skips the first stop, proven only on a toy repo.
+Proof: toy tests with a stand-in for GitHub, and two real cuts, each to a real draft: one on a second repo, and v0.1.1 on this repo. The owner's stop was real in both. With release_auto, a non-breaking batch goal skips the first stop, proven only on a toy repo.
 
 #### `show`
 
@@ -124,14 +124,21 @@ Proof: toy tests.
 
 ## Criteria
 
-Tests: 3.
+Tests: 6.
+> **Unreviewed:** 6 of 6 criteria on this page have not been reviewed by the owner.
 
-- REL-1: **Proven** A release is refused unless the goal lists numbered steps to verify by hand, each with what to expect.
-- REL-2: **Proven** A release is only ever created as a draft on GitHub, and nothing is merged.
-- REL-3: **Proven** With automatic releases off, a goal run in a monitored batch cannot be cut unless the owner's own words said to cut.
+- REL-4: **Unreviewed** Every release says how to verify it by hand.
+- REL-5: **Unreviewed** A release is only ever a draft, and it merges nothing.
+- REL-6: **Unreviewed** An unattended goal cuts a release only if the owner turned that on or said so.
+- REL-7: **Unreviewed** A release is refused while a criterion is unmet.
+- REL-8: **Unreviewed** A breaking change always asks the owner.
+- REL-9: **Unreviewed** Docs-only work never releases.
 
 ## Enforced by
 
-- REL-1: REL-1
-- REL-2: REL-2
-- REL-3: REL-3
+- REL-4: REL-1
+- REL-5: REL-2
+- REL-6: REL-3
+- REL-7: refused-unmet
+- REL-8: breaking-asks
+- REL-9: docs-only

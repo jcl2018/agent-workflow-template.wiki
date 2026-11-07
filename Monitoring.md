@@ -25,12 +25,14 @@ resume SLUG
   `QUEUED`, and then `watch` prints them when a slot is free.
 - `watch` starts queued goals (3 at a time by default), each on branch `loop/<slug>` in its own worktree, and ends when
   nothing is left. A running visible session counts, so use `--once` then: one pass.
-- `report` lists each run, what waits on you with the exact words to type, findings, and queued goals.
+- `report` lists each run, what waits on you with the exact words to type, findings, criteria changed after review, and
+  queued goals.
 - `dashboard` writes one self-contained HTML page under the git folder's `loop/`.
 - `resume` relaunches a `failed` or `stopped` goal, and refuses anything else. For a visible session's goal, even a
   running one, it prints `WORKTREE` and `PROMPT` again and starts no process.
 
-Goals whose `touches` overlap never run together. A failed goal never stops the others. A batch goal answers the release
+Goals whose `touches` overlap never run together. A running goal with no `pid` is never marked failed or mended, and it
+takes no agent slot, but it still holds back a goal touching the same files. A failed goal never stops the others. A batch goal answers the release
 question with `leave` by itself, never `cut`; `--release ask` makes it wait for you.
 
 ### Operation session
@@ -114,7 +116,8 @@ loosen permissions, edit done lines or change `agent_command`.
 default, since each spends your usage, and neither touches a visible session's goal. If a goal's pull request has
 landed, neither restarts it: the goal is marked `done`, and a mender still running on it is stopped. The pull request is
 found by branch, so this works when the run record has none. A failed goal waits `mend_wait` seconds (default 120) before
-a mender starts, so a session can take it over first. Background agents run `agent_command` with your own
+a mender starts, so a session can take it over first. A goal with no recorded process is a session's, so neither touches it and it's never marked
+`failed`; if it goes silent for 30 minutes, the board marks it `(quiet)`. Background agents run `agent_command` with your own
 permissions.
 
 ### Example
@@ -432,35 +435,21 @@ Proof: toy tests. Nothing enforces that the owner said so: that is an instructio
 
 ## Criteria
 
-Tests: 13.
-> **Unreviewed:** 10 of 13 criteria on this page have not been reviewed by the owner.
+Tests: 18.
+> **Unreviewed:** 6 of 6 criteria on this page have not been reviewed by the owner.
 
-- MON-1: **Proven** Two goals whose touched files overlap never run at the same time; the later one is held.
-- MON-2: **Proven** A goal the owner has retired no longer appears under what waits on the owner.
-- MON-3: **Proven** A goal started with `--session` is recorded as running in a visible session, and no background process is started for it.
-- MON-4: **Unreviewed** Each poc and goal line of a batch runs in its own process or background agent, never in the governing session.
-- MON-5: **Unreviewed** A POC runs read-only in its own worktree, and is marked failed if it changes the worktree.
-- MON-6: **Unreviewed** A finished POC's answer and go line are saved outside the repo, and the board shows the POC as done with that answer.
-- MON-7: **Unreviewed** A goal line promoted from a saved POC carries that POC's goal, done lines and level, and a POC that has not finished cannot be promoted.
-- MON-8: **Unreviewed** The operation instructions state that the operation session is for governance only and runs neither poc nor go itself.
-- MON-9: **Unreviewed** A goal whose pull request has landed is marked done and never mended, and a mender still running on it is stopped.
-- MON-10: **Unreviewed** A goal a session has taken over gets no mender.
-- MON-11: **Unreviewed** The board reports a change only when a run's state really changed, not when a field is new or gh fails to answer.
-- MON-12: **Unreviewed** A POC marked for a visible session keeps its goal in that session, whose prompt names the worktree, so the session never changes folder.
-- MON-13: **Unreviewed** A failed goal waits before a mender starts, so a session can take it over first.
+- MON-14: **Unreviewed** What waits on the owner comes first, retired work leaves it, and the board reports only real changes.
+- MON-15: **Unreviewed** Goals that would collide never run together, and what each waits on stays on the map.
+- MON-16: **Unreviewed** One failure stops only its own goal.
+- MON-17: **Unreviewed** Every session is tracked, and a goal that has landed or been taken over is left alone.
+- MON-18: **Unreviewed** The governing session only governs: every POC and goal runs somewhere else.
+- MON-19: **Unreviewed** A POC answers without changing the repo, and only a finished answer can become a goal.
 
 ## Enforced by
 
-- MON-1: MON-1
-- MON-2: MON-2
-- MON-3: MON-3
-- MON-4: MON-4
-- MON-5: MON-5
-- MON-6: MON-6
-- MON-7: MON-7
-- MON-8: MON-8
-- MON-9: MON-9
-- MON-10: MON-10
-- MON-11: MON-11
-- MON-12: MON-12
-- MON-13: MON-13
+- MON-14: MON-2, MON-11, waits-first
+- MON-15: MON-1, dependencies-on-map
+- MON-16: one-failure
+- MON-17: MON-3, MON-9, MON-10, MON-13, no-pid-left-alone, sessions-tracked
+- MON-18: MON-4, MON-8
+- MON-19: MON-5, MON-6, MON-7, MON-12
