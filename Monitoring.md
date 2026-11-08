@@ -1,52 +1,42 @@
 <!-- workflow-docs -->
 # Monitoring
 
+Milestone: https://github.com/jcl2018/agent-workflow-template/milestone/6
+
 ## Summary
 
-Skill: `workflow-monitoring`. The operation session never does work: it assigns goals in batches to workers, watches and
-reports, and each worker runs its own loop and reports back. Run the commands from the main checkout, on the base branch.
-Keep the skill's scripts in one folder. Each runs alone, but apart from its helpers `watch` neither mends nor resumes,
-`board` refuses `note` and `retire`, and the board's pages refuse an unfinished board.
-
-Codex has run as a monitored background agent on a toy repo. It needs `-s workspace-write`, with the git folder and the remote as writable roots.
-
-Needs you also lists a merged goal whose wiki publish was refused, with the page and the reason. Every script refuses
-rather than waits when no terminal is attached.
-
-In this repo, `auto_merge` is on, so a goal's agent ends by running the release step's merge, which merges its pull
-request. With it off, the goal stops at the pull request for you.
+Skill: `workflow-monitoring`. The operation session never does work: it assigns goals in batches to workers, watches and reports, and each worker runs its own loop and reports back. Run the commands from the main checkout, on the base branch. Needs you also lists a merged goal whose wiki publish was refused, with the page and the reason. Codex has run as a monitored background agent on a toy repo; it needs `-s workspace-write`, with the git folder and the remote as writable roots.
 
 Commands, flows and how-tos: `skills/workflow-monitoring/references/commands.md`.
 
+A failed release is recorded as `release_error` and lists under Needs you beside `wiki_error`.
+
 ## Criteria
 
-- MON-14: **Unreviewed** What waits on the owner comes first, including every stuck worker until it is answered, retired work leaves it, and the board reports only real changes.
-- MON-15: **Unreviewed** Goals that would collide never run together, and what each waits on stays on the map.
-- MON-16: **Unreviewed** One failure stops only its own goal.
-- MON-17: **Unreviewed** A goal that has landed, or has no worker process, is left alone.
-- MON-18: **Unreviewed** The operation session only assigns, watches and reports: every goal runs in its own worker, which reports back.
-- MON-19: **Unreviewed** Every check-in prints one fixed status block, with Needs you first and each step's estimated and actual time and tokens.
+- MON-1: **Reviewed 2026-11-08** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. <!-- reviewed fda9b7c7 -->
+- MON-2: **Reviewed 2026-11-08** Live communication: a worker reports each change of step or status as it happens, and its result when it ends (merged, failed or waiting, with the pull request); the operation session can send a worker its answer or a follow-up. <!-- reviewed beca51fc -->
+- MON-3: **Reviewed 2026-11-08** Board view: the board shows everything in one fixed template: what needs me, each running goal's progress bar and current step, what's next, roadmap progress, done lines met. <!-- reviewed b45361d0 -->
+- MON-4: **Reviewed 2026-11-08** Printout: each check-in prints the same template as text: Needs you, Now, Next, Roadmap, Goals; Now shows progress bars with time and tokens per step against estimates; a stuck worker stays at the top of Needs you until answered. <!-- reviewed 7e5b6ec2 -->
+- MON-5: **Reviewed 2026-11-08** Cadence: the operation session updates the board and prints the status on a set cadence (default 30 minutes, changeable), and at once whenever a worker reports something new; one line when nothing changed. <!-- reviewed d3f39d0a -->
 
 ## Tests
 
-| Criterion | Test | Last run |
-|---|---|---|
-| MON-14 | [MON-2](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-14 | [waits-first](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-14 | [MON-11](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-14 | [stuck-stays-top](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-15 | [MON-1](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-15 | [dependencies-on-map](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-16 | [one-failure](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-17 | [MON-9](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-17 | [MON-13](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-17 | [no-pid-left-alone](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-18 | [MON-4](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-18 | [MON-8](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-18 | [worker-refuses](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-18 | [worker-per-goal](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-18 | [worker-reports](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-18 | [one-way-to-run](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-19 | [status-order](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-19 | [needs-you-stuck](../../.loop/regression.tsv) | PASS 2026-11-07 |
-| MON-19 | [estimates-shown](../../.loop/regression.tsv) | PASS 2026-11-07 |
+| Criterion | Test | What it checks | Runs | Last result | Seen failing |
+|---|---|---|---|---|---|
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [overlap-held](../../.loop/regression.tsv) | A goal whose files overlap a running goal is held back. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [no-line-in-governor](../../.loop/regression.tsv) | No goal runs inside the governing session. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [skill-says-governs](../../.loop/regression.tsv) | The delivery skill says the operation session only governs. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [dependencies-on-map](../../.loop/regression.tsv) | A goal's dependency is kept once the goal starts. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [failed-waits-mender](../../.loop/regression.tsv) | A failed goal waits before a mender starts. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [worker-refuses](../../.loop/regression.tsv) | Building inside the governing session is refused with one line. | both | FAIL 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [worker-per-goal](../../.loop/regression.tsv) | Each goal runs in its own process and worktree. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-1** Roles and start: one command starts the operation session and drives the whole process deterministically (assign, start workers, watch, cadence printouts); when I start it by talking to an LLM, the LLM runs that command and does not improvise the process. The operation session creates the work and the workers do it; it assigns goals in batches, starts one worker per goal in its own worktree, and never builds; goals touching the same files never run together; a failed goal can get one fresh worker. | [one-way-to-run](../../.loop/regression.tsv) | No old way to start a goal remains. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-2** Live communication: a worker reports each change of step or status as it happens, and its result when it ends (merged, failed or waiting, with the pull request); the operation session can send a worker its answer or a follow-up. | [worker-reports](../../.loop/regression.tsv) | A merged goal shows its pull request. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-3** Board view: the board shows everything in one fixed template: what needs me, each running goal's progress bar and current step, what's next, roadmap progress, done lines met. | [waits-first](../../.loop/regression.tsv) | The board lists the sections in order, with Waiting on you first. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-3** Board view: the board shows everything in one fixed template: what needs me, each running goal's progress bar and current step, what's next, roadmap progress, done lines met. | [board-sections](../../.loop/regression.tsv) | The board lists the sections in order, with content. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-4** Printout: each check-in prints the same template as text: Needs you, Now, Next, Roadmap, Goals; Now shows progress bars with time and tokens per step against estimates; a stuck worker stays at the top of Needs you until answered. | [retired-leaves-waiting](../../.loop/regression.tsv) | A retired goal no longer shows under Waiting on you. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-4** Printout: each check-in prints the same template as text: Needs you, Now, Next, Roadmap, Goals; Now shows progress bars with time and tokens per step against estimates; a stuck worker stays at the top of Needs you until answered. | [stuck-stays-top](../../.loop/regression.tsv) | A stuck goal stays on top until answered. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-4** Printout: each check-in prints the same template as text: Needs you, Now, Next, Roadmap, Goals; Now shows progress bars with time and tokens per step against estimates; a stuck worker stays at the top of Needs you until answered. | [status-order](../../.loop/regression.tsv) | The status lists its five sections in a fixed order. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-4** Printout: each check-in prints the same template as text: Needs you, Now, Next, Roadmap, Goals; Now shows progress bars with time and tokens per step against estimates; a stuck worker stays at the top of Needs you until answered. | [needs-you-stuck](../../.loop/regression.tsv) | Needs you holds the failed and waiting goals with the exact words to type. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-4** Printout: each check-in prints the same template as text: Needs you, Now, Next, Roadmap, Goals; Now shows progress bars with time and tokens per step against estimates; a stuck worker stays at the top of Needs you until answered. | [estimates-shown](../../.loop/regression.tsv) | A running goal shows each step with an estimate from past runs. | both | PASS 2026-11-08 | 2026-11-07 |
+| **MON-5** Cadence: the operation session updates the board and prints the status on a set cadence (default 30 minutes, changeable), and at once whenever a worker reports something new; one line when nothing changed. | [no-change-quiet](../../.loop/regression.tsv) | A board field the old board lacked, or gh not answering, is no change. | both | PASS 2026-11-08 | 2026-11-07 |
